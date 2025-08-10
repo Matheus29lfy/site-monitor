@@ -1,66 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Site Monitor Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Projeto Laravel para monitorar periodicamente se domínios estão online e configurados corretamente, enviando alertas via webhook para Discord.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requisitos
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Docker e Docker Compose instalados
+- Webhook do Discord configurado
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Instalação e execução
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Clone o repositório:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+git clone https://github.com/seu-usuario/site-monitor.git
+cd site-monitor
+```
+2. Configure as variáveis de ambiente copiando o arquivo .env.example para .env:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+    cp .env.example .env
+```
+3. Configure o webhook do Discord no .env:
+```bash
+DISCORD_WEBHOOK=https://discord.com/api/webhooks/SEU_WEBHOOK_AQUI
+```
 
-## Laravel Sponsors
+4. (Opcional) Ajuste a lista de IPs esperados no arquivo de configuração config/sites.php
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+5. Execute a aplicação usando Docker Compose:
+```bash
+  docker compose up --build -d
+```
+6. Para rodar a checagem manualmente, execute:
 
-### Premium Partners
+```bash
+docker compose exec laravel php artisan sites:check
+```
+## Funcionamento
+O comando sites:check realiza as seguintes verificações para cada domínio configurado:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Verifica se o DNS resolve e aponta para os IPs esperados
 
-## Contributing
+Verifica se o site responde HTTP com código válido
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Detecta se o site está usando proxy Cloudflare e alerta se não estiver apontando direto
 
-## Code of Conduct
+Verifica possíveis erros de carregamento ou congelamento de domínio
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Se algum problema for detectado, uma mensagem formatada é enviada para o webhook do Discord configurado.
 
-## Security Vulnerabilities
+## Configuração de domínios
+A lista de domínios monitorados está configurada em config/sites.php. Edite esse arquivo para incluir ou remover domínios.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Exemplo de payload enviado para o Discord
 
-## License
+```bash
+{
+  "content": "**Alerta de domínio:** site.com.br\n**Status:** critical\n🔍 Verificando site.com.br...\n→ DNS aponta para IPs não esperados: 108.181.214.212 (Proxy Cloudflare detectado / apontamento indireto)",
+  "embeds": [
+    {
+      "title": "Detalhes do problema em site.com.br",
+      "description": "DNS aponta para IPs não esperados",
+      "color": 16711680,
+      "fields": [
+        {
+          "name": "IPs Esperados",
+          "value": "54.243.82.193, 3.89.13.179, 44.199.57.56",
+          "inline": true
+        },
+        {
+          "name": "IPs Atuais",
+          "value": "108.181.214.212",
+          "inline": true
+        }
+      ],
+      "timestamp": "2025-08-10T15:00:00Z"
+    }
+  ]
+}
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+## Licença
+Este projeto é fornecido para fins de avaliação técnica
