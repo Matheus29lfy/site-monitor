@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  laravel:
+    build: .
+    container_name: site-monitor
+    volumes:
+      - .:/var/www
+    env_file:
+      - .env
+    command: php artisan schedule:work
