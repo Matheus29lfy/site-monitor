@@ -1,5 +1,4 @@
 version: '3.8'
-
 services:
   laravel:
     build: .
@@ -8,4 +7,7 @@ services:
       - .:/var/www
     env_file:
       - .env
+    ports:
+      - "8000:8000" # opcional
     command: php artisan schedule:work
+    restart: unless-stopped
