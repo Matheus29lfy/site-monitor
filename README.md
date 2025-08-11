@@ -47,10 +47,15 @@ Após subir os containers pela primeira vez, será necessário instalar as depen
 ```bash
  php artisan key:generate
 ```
-8. Para rodar a checagem manualmente, execute:
+8.Acesse no navegador :
 
 ```bash
-docker compose exec laravel php artisan sites:check
+     http://localhost:8000
+```
+
+8. Para rodar a checagem manualmente, execute:
+```bash
+docker compose exec site-monitor php artisan sites:check
 ```
 ## Funcionamento
 O comando sites:check realiza as seguintes verificações para cada domínio configurado:
