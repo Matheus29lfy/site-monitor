@@ -35,7 +35,19 @@ DISCORD_WEBHOOK=https://discord.com/api/webhooks/SEU_WEBHOOK_AQUI
 ```bash
   docker compose up --build -d
 ```
-6. Para rodar a checagem manualmente, execute:
+Após subir os containers pela primeira vez, será necessário instalar as dependências do Laravel e gerar a chave da aplicação.
+
+6.Instale as dependências do PHP via Composer:
+
+```bash
+ composer install
+```
+7. Gere a chave da aplicação Laravel:
+
+```bash
+ php artisan key:generate
+```
+8. Para rodar a checagem manualmente, execute:
 
 ```bash
 docker compose exec laravel php artisan sites:check
