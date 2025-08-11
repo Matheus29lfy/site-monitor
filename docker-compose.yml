@@ -8,6 +8,18 @@ services:
     env_file:
       - .env
     ports:
-      - "8000:8000" # opcional
+      - "8000:8000"
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    restart: unless-stopped
+
+  scheduler:
+    build: .
+    container_name: site-monitor-scheduler
+    volumes:
+      - .:/var/www
+    env_file:
+      - .env
     command: php artisan schedule:work
+    depends_on:
+      - laravel
     restart: unless-stopped
